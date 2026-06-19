@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZK Solutions | High-Performance Automation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. CORE VARIABLES & DARK THEME --- */
+        :root {
+            --bg-color: #0c0a12;
+            --card-bg: rgba(255, 255, 255, 0.02);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-teal: #0d9488;
+            --accent-purple: #8b5cf6;
+            --border-glow: rgba(13, 148, 136, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- 2. FIRST SPLASH INTRO SCREEN --- */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: #07050a;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+        }
+
+        #typewriter-container {
+            font-family: 'Inter', monospace;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--text-main);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .cursor {
+            color: var(--accent-teal);
+            animation: blink 0.7s infinite;
+            font-weight: bold;
+            margin-left: 4px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* --- 3. MAIN PORTFOLIO STRUCTURAL LAYOUT --- */
+        #main-content {
+            display: none; /* Handled via JS sequential flow */
+            opacity: 0;
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            transition: opacity 1s ease;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .brand-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            letter-spacing: 4px;
+            margin-bottom: 12px;
+            background: linear-gradient(to right, #ffffff, #76757a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-tagline {
+            font-size: 1.25rem;
+            color: var(--accent-teal);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* --- 4. DYNAMIC CARDS DISPLAY --- */
+        .products-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 35px;
+            margin-top: 50px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            opacity: 0; /* JS handles dynamic card wake-up */
+            transform: translateY(20px);
+            transition: transform 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, opacity 0.6s ease;
+        }
+
+        .product-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-teal);
+            box-shadow: 0 15px 35px var(--border-glow);
+        }
+
+        .product-badge {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--accent-purple);
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .product-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #ffffff;
+            min-height: 40px;
+        }
+
+        .product-desc {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            font-size: 1rem;
+            min-height: 50px;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            margin-bottom: 14px;
+            padding-left: 28px;
+            position: relative;
+            color: #e5e7eb;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .feature-list li.typed::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--accent-teal);
+            font-weight: bold;
+        }
+
+        /* --- 5. BOTTOM CONTACT FOR SERVICE PANEL --- */
+        .cta-section {
+            text-align: center;
+            margin: 100px 0 50px 0;
+            padding: 50px 30px;
+            background: linear-gradient(135deg, rgba(13, 148, 136, 0.08), rgba(139, 92, 246, 0.04));
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .cta-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .cta-heading {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .cta-text {
+            font-size: 1.2rem;
+            margin-bottom: 35px;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        .whatsapp-btn {
+            display: inline-flex;
+            align-items: center;
+            background-color: #25D366;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 16px 40px;
+            font-weight: 600;
+            border-radius: 50px;
+            font-size: 1.15rem;
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .whatsapp-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(37, 211, 102, 0.5);
+        }
+
+        .whatsapp-btn svg {
+            width: 26px;
+            height: 26px;
+            margin-right: 12px;
+            fill: currentColor;
+        }
+
+        footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 0.85rem;
+            margin-top: 60px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        @media (max-width: 768px) {
+            .brand-title { font-size: 2.5rem; }
+            #typewriter-container { font-size: 1.3rem; }
+            .cta-heading { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div id="typewriter-container">
+            <span id="typewriter-text"></span><span class="cursor">|</span>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <header>
+            <h1 class="brand-title">ZK SOLUTIONS</h1>
+            <p class="brand-tagline">Custom ERP & Business Automation Platforms</p>
+        </header>
+
+        <main>
+            <div class="products-container">
+                <div class="product-card" id="school-card">
+                    <div class="product-badge">Enterprise Suite v3.0</div>
+                    <h2 class="product-title" id="school-title"></h2>
+                    <p class="product-desc" id="school-desc"></p>
+                    <ul class="feature-list" id="school-features"></ul>
+                </div>
+
+                <div class="product-card" id="retail-card">
+                    <div class="product-badge">Commercial POS Suite</div>
+                    <h2 class="product-title" id="retail-title"></h2>
+                    <p class="product-desc" id="retail-desc"></p>
+                    <ul class="feature-list" id="retail-features"></ul>
+                </div>
+            </div>
+
+            <div class="cta-section" id="cta-block">
+                <h2 class="cta-heading">Contact for Service</h2>
+                <p class="cta-text">Get a personalized system architecture layout or schedule a live application demo</p>
+                <a href="https://wa.me/923236574637" class="whatsapp-btn" target="_blank">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.411 0 11.981 0c3.187.001 6.185 1.24 8.437 3.496 2.252 2.255 3.49 5.252 3.489 8.44-.004 6.634-5.356 12-11.929 12-2.007-.001-3.98-.507-5.73-1.472L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.965C16.628 1.986 14.157 1.053 11.53 1.053c-5.44 0-9.866 4.372-9.87 9.802 0 1.714.464 3.39 1.343 4.869l-.997 3.646 3.734-.975zM17.5 14.86c-.233-.115-1.376-.67c-1.6-.583-.165-.246-.334-.014-.165.23-.64.793-.784.954-.143.16-.286.18-.519.065-2.066-1.023-3.378-2.154-4.257-3.645-.23-.393-.023-.607.1-.732.11-.112.233-.27.35-.405.12-.134.16-.23.24-.383.08-.153.04-.287-.02-.403-.06-.115-.536-1.272-.734-1.76-.192-.477-.387-.412-.53-.42-.14-.006-.3-.007-.46-.007-.16 0-.42.06-.64.3-.22.24-.84.816-.84 2.02 0 1.204.88 2.364.99 2.52.12.16 1.73 2.614 4.194 3.665.586.25 1.044.4 1.4.51.59.18 1.13.16 1.56.09.48-.07 1.38-.56 1.57-1.11.19-.54.19-1.01.14-1.11-.06-.1-.22-.16-.45-.27z"/>
+                    </svg>
+                    Connect via WhatsApp
+                </a>
+            </div>
+        </main>
+
+        <footer>
+            &copy; 2026 ZK Solutions. All rights reserved. Built for Elite Performance.
+        </footer>
+    </div>
+
+    <script>
+        // System Data Management Setup
+        const schoolData = {
+            title: "Elite School Management",
+            desc: "A comprehensive administrative ecosystem designed to digitalize academic institutes, eliminating manual paperwork entirely.",
+            features: [
+                "Institutional Cluster & Branch Management",
+                "Automatic Examination & Result Card Matrix",
+                "Real-Time Live Camera Portal Access",
+                "Advanced Paid/Unpaid Fee Ledger Tracker",
+                "Robust Multi-Node File System Explorer"
+            ]
+        };
+
+        const retailData = {
+            title: "Retail & Store Solutions",
+            desc: "High-performance management and tracking software tailored specifically for garments shops, hotels, and retail counters.",
+            features: [
+                "Smart Instant Billing & POS Terminal",
+                "Automated Inventory & Stock Tracking",
+                "Supplier & Vendor Accounting Ledgers",
+                "Deep Sales, Revenue & Profit Analytics",
+                "Multi-Branch Cloud Sync Operations"
+            ]
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const splashScreen = document.getElementById("splash-screen");
+            const mainContent = document.getElementById("main-content");
+            const introTextElement = document.getElementById("typewriter-text");
+
+            // Velocity parameters (ms per character loop)
+            const typeSpeed = 35; 
+
+            // Phase 1: Boot Up Splash Screen Typewriter
+            const introStr = "Made by ZK Solutions...";
+            let introIdx = 0;
+
+            function playIntroTypewriter() {
+                if (introIdx < introStr.length) {
+                    introTextElement.textContent += introStr.charAt(introIdx);
+                    introIdx++;
+                    setTimeout(playIntroTypewriter, 70); // Smooth premium flow for logo
+                } else {
+                    setTimeout(swapToDashboardStage, 1000);
+                }
+            }
+
+            function swapToDashboardStage() {
+                splashScreen.style.opacity = "0";
+                splashScreen.style.visibility = "hidden";
+                mainContent.style.display = "block";
+                
+                setTimeout(() => {
+                    mainContent.style.opacity = "1";
+                    // Launch Card A (School System)
+                    document.getElementById("school-card").classList.add("visible");
+                    executeCardTypewriter("school", schoolData, launchRetailCardStage);
+                }, 200);
+            }
+
+            // Phase 2: Chronological Multi-Card Typing Logic Engine
+            function executeCardTypewriter(prefix, data, nextStageCallback) {
+                const titleEl = document.getElementById(`${prefix}-title`);
+                const descEl = document.getElementById(`${prefix}-desc`);
+                const listEl = document.getElementById(`${prefix}-features`);
+                
+                // 1. Type Card Main Header
+                let tIdx = 0;
+                function typeTitle() {
+                    if (tIdx < data.title.length) {
+                        titleEl.textContent += data.title.charAt(tIdx);
+                        tIdx++;
+                        setTimeout(typeTitle, typeSpeed);
+                    } else {
+                        setTimeout(typeDesc, 200);
+                    }
+                }
+
+                // 2. Type Card Secondary Context Description
+                let dIdx = 0;
+                function typeDesc() {
+                    if (dIdx < data.desc.length) {
+                        descEl.textContent += data.desc.charAt(dIdx);
+                        dIdx++;
+                        setTimeout(typeDesc, 15); // Fast fluid description layout
+                    } else {
+                        setTimeout(typeFeaturesList, 200);
+                    }
+                }
+
+                // 3. Drop Bullet Points with Lateral Transitions
+                let fListIdx = 0;
+                function typeFeaturesList() {
+                    if (fListIdx < data.features.length) {
+                        const li = document.createElement("li");
+                        listEl.appendChild(li);
+                        
+                        let charIdx = 0;
+                        const targetText = data.features[fListIdx];
+                        
+                        // Force transition states visible instantly on list item attachment
+                        setTimeout(() => {
+                            li.style.opacity = "1";
+                            li.style.transform = "translateX(0)";
+                            li.classList.add("typed");
+                        }, 10);
+
+                        function typeSingleFeature() {
+                            if (charIdx < targetText.length) {
+                                li.textContent += targetText.charAt(charIdx);
+                                charIdx++;
+                                setTimeout(typeSingleFeature, 20);
+                            } else {
+                                fListIdx++;
+                                setTimeout(typeFeaturesList, 150);
+                            }
+                        }
+                        typeSingleFeature();
+                    } else {
+                        // Current card finish, loop back to handle next cluster row
+                        if (nextStageCallback) setTimeout(nextStageCallback, 400);
+                    }
+                }
+
+                // Trigger Initial Title loop
+                typeTitle();
+            }
+
+            // Phase 3: Launch Second Module Set
+            function launchRetailCardStage() {
+                document.getElementById("retail-card").classList.add("visible");
+                executeCardTypewriter("retail", retailData, triggerFinalCtaScrollSequence);
+            }
+
+            // Phase 4: Smooth Auto Scroll Downwards to Service Trigger Box
+            function triggerFinalCtaScrollSequence() {
+                const ctaBlock = document.getElementById("cta-block");
+                ctaBlock.classList.add("visible");
+                
+                // Automatic dynamic window shift variable trigger
+                setTimeout(() => {
+                    ctaBlock.scrollIntoView({ behavior: "smooth", block: "end" });
+                }, 300);
+            }
+
+            // Start Execution Engine on boot mount
+            playIntroTypewriter();
+        });
+    </script>
+</body>
+</html>
